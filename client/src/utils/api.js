@@ -15,7 +15,10 @@ export const api = async (endpoint, options = {}) => {
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  // Normalize API URL and endpoint
+  const url = `${API_URL.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
+
+  const response = await fetch(url, {
     ...options,
     credentials: "include",
     headers,
@@ -37,7 +40,9 @@ export const api = async (endpoint, options = {}) => {
   // Handle API errors
   if (!response.ok) {
     throw new Error(
-      data?.message || data || "Something went wrong"
+      typeof data === "string"
+        ? data || "Something went wrong"
+        : data?.message || "Something went wrong"
     );
   }
 
