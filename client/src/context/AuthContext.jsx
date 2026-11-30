@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect } from "react";
 import { api } from "../utils/api";
 
@@ -14,7 +13,6 @@ export const AuthProvider = ({ children }) => {
       const data = await api("/auth/me");
       setUser(data.user);
     } catch (error) {
-      console.error("Authentication check failed:", error.message);
       setUser(null);
     } finally {
       setLoading(false);
@@ -23,35 +21,23 @@ export const AuthProvider = ({ children }) => {
 
   // Login user
   const login = async (email, password) => {
-    setLoading(true);
+    const data = await api("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
 
-    try {
-      const data = await api("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-
-      setUser(data.user);
-      return data;
-    } finally {
-      setLoading(false);
-    }
+    setUser(data.user);
+    return data;
   };
 
   // Register user
   const register = async (userData) => {
-    setLoading(true);
+    const data = await api("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(userData),
+    });
 
-    try {
-      const data = await api("/auth/register", {
-        method: "POST",
-        body: JSON.stringify(userData),
-      });
-
-      return data;
-    } finally {
-      setLoading(false);
-    }
+    return data;
   };
 
   // Logout user

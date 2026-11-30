@@ -1,20 +1,19 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 const Login = () => {
   const navigate = useNavigate()
+  const { login } = useAuth()
 
-  // Store form data in state
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   })
 
-  // Store error and loading state
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Handle input changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -22,36 +21,24 @@ const Login = () => {
     })
   }
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault()
+
+    if (loading) return
+
     setError('')
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/Login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify(formData)
-      })
+      await login(formData.email, formData.password)
 
-      const data = await response.json()
-      if(!response.ok) {
-        throw new Error(data.message || 'Login failed')
-      }
-
-      // Redirect after successful login
       navigate('/')
     } catch (error) {
-      setError(error.message || 'Unable to connect to the server.')
+      setError(error.message || 'Login failed')
     } finally {
       setLoading(false)
     }
   }
-
 
   return (
     <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
@@ -72,12 +59,14 @@ const Login = () => {
           <label className="block text-sm font-medium mb-2">
             Email Address
           </label>
+
           <input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
             placeholder="Enter your email"
+            autoComplete="email"
             required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
           />
@@ -87,19 +76,21 @@ const Login = () => {
           <label className="block text-sm font-medium mb-2">
             Password
           </label>
+
           <input
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
             placeholder="Enter your password"
+            autoComplete="current-password"
             required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
           />
         </div>
 
         {error && (
-          <p className="text-red-500 text-sm"> {error} </p>
+          <p className="text-red-500 text-sm">{error}</p>
         )}
 
         <button

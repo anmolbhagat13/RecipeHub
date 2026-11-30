@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 const Signup = () => {
+  const { register } = useAuth()
+
   const [formData, setFormData] = useState({
     fullname: '',
     username: '',
@@ -71,32 +74,16 @@ const Signup = () => {
       return
     }
 
-    // Send registration request
     try {
       setLoading(true)
 
-      const response = await fetch(
-        'http://localhost:5000/api/auth/register',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            fullname: fullname.trim(),
-            username: username.trim(),
-            email: email.trim(),
-            password
-          })
-        }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Registration failed.')
-        return
-      }
+      // Register user through AuthContext
+      const data = await register({
+        fullname: fullname.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password
+      })
 
       setSuccess(data.message || 'Registration successful!')
 
@@ -114,7 +101,7 @@ const Signup = () => {
 
     } catch (error) {
       console.error('Registration error:', error)
-      setError('Unable to connect to the server. Please try again.')
+      setError(error.message || 'Unable to connect to the server.')
     } finally {
       setLoading(false)
     }
@@ -150,6 +137,7 @@ const Signup = () => {
             onChange={handleChange}
             placeholder="Enter your full name"
             autoComplete="name"
+            required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
           />
         </div>
@@ -167,6 +155,7 @@ const Signup = () => {
             onChange={handleChange}
             placeholder="Choose a username"
             autoComplete="username"
+            required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
           />
         </div>
@@ -184,6 +173,7 @@ const Signup = () => {
             onChange={handleChange}
             placeholder="Enter your email"
             autoComplete="email"
+            required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500"
           />
         </div>
@@ -202,6 +192,7 @@ const Signup = () => {
               onChange={handleChange}
               placeholder="Enter your password"
               autoComplete="new-password"
+              required
               className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-orange-500"
             />
 
@@ -229,6 +220,7 @@ const Signup = () => {
               onChange={handleChange}
               placeholder="Confirm your password"
               autoComplete="new-password"
+              required
               className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-orange-500"
             />
 
